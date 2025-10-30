@@ -7,26 +7,18 @@ This project demonstrates the use of Hibernate Criteria interface for performing
 - `src/main/java/com/hibernate/criteria/HIbernate_Criteria/App.java`: The main application file where the Hibernate Criteria operations are performed.
 - `src/main/java/com/hibernate/criteria/HIbernate_Criteria/Product.java`: The entity class representing the `Product` table in the database.
 
-## What is Hibernate Criteria?
+## What is JPA Criteria API?
 
-Hibernate Criteria interface is a powerful and flexible way to query the database. It provides a way to build queries programmatically using Java objects and methods, rather than writing SQL queries directly. This makes the code more readable and maintainable.
+The JPA Criteria API is a powerful and flexible way to query the database using a type-safe, object-oriented approach. It's part of the Jakarta Persistence specification and is the modern replacement for Hibernate's deprecated Criteria API. The JPA Criteria API allows developers to build database queries programmatically using Java objects and methods, rather than writing SQL queries directly.
 
-### Criteria
+### CriteriaBuilder, CriteriaQuery, and Root
 
-- It is an interface present in the `org.hibernate` package.
-- Provides an object-oriented approach to data retrieval from the database.
-- Allows developers to build database queries programmatically using Java objects and methods rather than writing HQL or SQL strings.
+- **CriteriaBuilder**: Factory for creating criteria queries, predicates, and expressions. Obtained from the Session using `getCriteriaBuilder()`.
+- **CriteriaQuery**: Represents the query itself and defines the result type. Created using `CriteriaBuilder.createQuery()`.
+- **Root**: Represents the entity being queried, similar to the FROM clause in SQL. Created using `CriteriaQuery.from()`.
 - Always used to fetch bulk data.
 - Cannot be used for DML or any DDL statements.
-- Implementation is provided by invoking the `createCriteria()` method using the session instance.
-
-### Restrictions
-
-- The `Restrictions` class from the `org.hibernate.criterion` package defines methods used to filter the results, similar to the WHERE clause in SQL.
-
-### Projections
-
-- The `Projections` class from the `org.hibernate.criterion` package defines methods used to filter the results, similar to the SELECT clause in SQL.
+- Provides type-safe query construction with compile-time checking.
 
 ## Operations Performed
 
@@ -35,8 +27,11 @@ Hibernate Criteria interface is a powerful and flexible way to query the databas
 The following code fetches all records from the `Product` table:
 
 ```java
-Criteria criteria = session.createCriteria(Product.class); // Deprecated 
-List<Product> products = criteria.list();
+CriteriaBuilder cb = session.getCriteriaBuilder();
+CriteriaQuery<Product> cq = cb.createQuery(Product.class);
+Root<Product> root = cq.from(Product.class);
+cq.select(root);
+List<Product> products = session.createQuery(cq).getResultList();
 for(Product product: products) {
     System.out.println(product);
 }
@@ -44,43 +39,51 @@ for(Product product: products) {
 
 ### 2. Fetch Records Based on Conditions
 
-The following code fetches records based on certain conditions using `Restrictions`:
+The following code fetches records based on certain conditions using predicates:
 
 ```java
-Criteria criteria1 = session.createCriteria(Product.class); 
+CriteriaBuilder cb = session.getCriteriaBuilder();
+CriteriaQuery<Product> cq = cb.createQuery(Product.class);
+Root<Product> root = cq.from(Product.class);
 
-// Uncomment one of the following lines to apply the desired restriction
-// criteria1.add(Restrictions.eq("productId",1));
-// criteria1.add(Restrictions.gt("productId",3));
-// criteria1.add(Restrictions.lt("productId",3));
-// criteria1.add(Restrictions.between("productId", 2, 3));
-// criteria1.add(Restrictions.like("productName", "watch"));
+// Uncomment one of the following lines to apply the desired predicate
+// cq.select(root).where(cb.equal(root.get("productId"), 1));
+// cq.select(root).where(cb.greaterThan(root.get("productId"), 3));
+// cq.select(root).where(cb.lessThan(root.get("productId"), 3));
+// cq.select(root).where(cb.between(root.get("productId"), 2, 3));
+// cq.select(root).where(cb.like(root.get("productName"), "watch"));
 
-List<Product> products1 = criteria1.list();
-for(Product product: products1) {
+List<Product> products = session.createQuery(cq).getResultList();
+for(Product product: products) {
     System.out.println(product);
 }
 ```
 
 ### 3. Fetch Specific Columns Using Projections
 
-The following code fetches specific columns using `Projections`:
+The following code fetches specific columns using the `select()` method:
 
 ```java
-Criteria criteria2 = session.createCriteria(Product.class);
+CriteriaBuilder cb = session.getCriteriaBuilder();
+CriteriaQuery<String> cq = cb.createQuery(String.class);
+Root<Product> root = cq.from(Product.class);
+cq.select(root.get("productName"));
 
-criteria2.setProjection(Projections.property("productName"));
-List<String> products2 = criteria2.list();
+List<String> products = session.createQuery(cq).getResultList();
 System.out.println("Fetching productNames");
-for(String product: products2) {
+for(String product: products) {
     System.out.println(product);
 }
 
-criteria2.setProjection(Projections.property("productPrice"));
-List<Integer> products3 = criteria2.list();
+CriteriaBuilder cb2 = session.getCriteriaBuilder();
+CriteriaQuery<Integer> cq2 = cb2.createQuery(Integer.class);
+Root<Product> root2 = cq2.from(Product.class);
+cq2.select(root2.get("productPrice"));
+
+List<Integer> productPrices = session.createQuery(cq2).getResultList();
 System.out.println("Fetching productPrice");
-for(Integer product: products3) {
-    System.out.println(product);
+for(Integer price: productPrices) {
+    System.out.println(price);
 }
 ```
 
@@ -92,4 +95,4 @@ for(Integer product: products3) {
 
 ## Conclusion
 
-This project demonstrates the basic usage of Hibernate Criteria interface for performing various database operations. The Criteria interface provides a more flexible and readable way to build queries programmatically.
+This project demonstrates the usage of JPA Criteria API with Hibernate 6 for performing various database operations. The JPA Criteria API provides a type-safe, flexible, and readable way to build queries programmatically, and is the modern standard for criteria-based queries in Java persistence.
