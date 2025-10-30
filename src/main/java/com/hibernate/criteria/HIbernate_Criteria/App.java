@@ -2,16 +2,14 @@ package com.hibernate.criteria.HIbernate_Criteria;
 
 import java.util.List;
 
-import org.hibernate.Criteria;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
+
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.cfg.Configuration;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.query.Query;
-
-import com.mysql.cj.x.protobuf.MysqlxCrud.Projection;
 
 public class App 
 {
@@ -22,44 +20,47 @@ public class App
 		Session session = sf.openSession();
 		Transaction tran = session.beginTransaction();
 
-		//Criteria(I)
-
 		//1.fetch operation
-		Criteria criteria = session.createCriteria(Product.class); //Deprecated 
-		List<Product> products = criteria.list();
+		CriteriaBuilder cb = session.getCriteriaBuilder();
+		CriteriaQuery<Product> cq = cb.createQuery(Product.class);
+		Root<Product> root = cq.from(Product.class);
+		cq.select(root);
+		List<Product> products = session.createQuery(cq).getResultList();
 		for(Product product: products) {
 			System.out.println(product);
 		}
 
 		
-		//2.fetch operation for particular data using Restictions
-		Criteria criteria1 = session.createCriteria(Product.class); 
+		//2.fetch operation for particular data using Predicates
+		CriteriaBuilder cb1 = session.getCriteriaBuilder();
+		CriteriaQuery<Product> cq1 = cb1.createQuery(Product.class);
+		Root<Product> root1 = cq1.from(Product.class);
 		
-		//criteria1.add(Restrictions.eq("productId",1));
-		//criteria1.add(Restrictions.gt("productId",3));
-		//criteria1.add(Restrictions.lt("productId",3));
-		//criteria1.add(Restrictions.between("productId", 2, 3));
-		//criteria1.add(Restrictions.like("productName", "watch"));
+		//cq1.select(root1).where(cb1.like(root1.get("productName"), "watch"));
 		
-		List<Product> products1 = criteria1.list();
+		List<Product> products1 = session.createQuery(cq1).getResultList();
 		for(Product product: products1) {
 			System.out.println(product);
 		}
 
 		//3.fetch operation for particular data using Projection 
-		Criteria criteria2 = session.createCriteria(Product.class);
-		
-		criteria2.setProjection(Projections.property("productName"));
+		CriteriaBuilder cb2 = session.getCriteriaBuilder();
+		CriteriaQuery<String> cq2 = cb2.createQuery(String.class);
+		Root<Product> root2 = cq2.from(Product.class);
+		cq2.select(root2.get("productName"));
 
-		List<String> products2 = criteria2.list();
+		List<String> products2 = session.createQuery(cq2).getResultList();
 		System.out.println("Fetching productNames");
 		for(String product: products2) {
 			System.out.println(product);
 		}
 		
-		criteria2.setProjection(Projections.property("productPrice"));
+		CriteriaBuilder cb3 = session.getCriteriaBuilder();
+		CriteriaQuery<Integer> cq3 = cb3.createQuery(Integer.class);
+		Root<Product> root3 = cq3.from(Product.class);
+		cq3.select(root3.get("productPrice"));
 
-		List<Integer> products3 = criteria2.list();
+		List<Integer> products3 = session.createQuery(cq3).getResultList();
 		System.out.println("Fetching productPrice");
 		for(Integer product: products3) {
 			System.out.println(product);
