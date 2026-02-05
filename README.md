@@ -93,3 +93,7 @@ for(Integer product: products3) {
 ## Conclusion
 
 This project demonstrates the basic usage of Hibernate Criteria interface for performing various database operations. The Criteria interface provides a more flexible and readable way to build queries programmatically.
+
+## Test Change
+
+This is a dummy test change to verify PR workflow.
